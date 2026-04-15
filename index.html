@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- TODO: Remplacer "ARTISAN MALGACHE" par le vrai nom de la marque -->
+  <title>ARTISAN MALGACHE — Mule Collection 60 Ans</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       DESIGN SYSTEM — Inspired by Oryzo.ai / Lusion
+       Fond noir pur · Accent cuir cognac · Space Grotesk
+       ============================================================ */
+    :root {
+      --bg:           #000000;
+      --accent:       #C9A96E;
+      --accent-rgb:   201, 169, 110;
+      --accent-light: #E8C97A;
+      --text-primary:    #FFFFFF;
+      --text-secondary:  rgba(255, 255, 255, 0.50);
+      --text-tertiary:   rgba(255, 255, 255, 0.22);
+      --border:          rgba(255, 255, 255, 0.06);
+      --border-accent:   rgba(201, 169, 110, 0.22);
+      --glass-bg:        rgba(255, 255, 255, 0.03);
+      --font-heading: 'Space Grotesk', sans-serif;
+      --font-body:    'Archivo', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html  { scroll-behavior: auto; } /* Pas de smooth — nécessaire pour mapping frame-exact */
+    body  {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--accent); color: #000; }
+    ::-webkit-scrollbar              { width: 5px; }
+    ::-webkit-scrollbar-track        { background: #0a0a0a; }
+    ::-webkit-scrollbar-thumb        { background: linear-gradient(var(--accent), var(--accent-light)); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover  { box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.5); }
+
+    /* ============================================================
+       STARFIELD CANVAS
+       ============================================================ */
+    #starscape {
+      position: fixed; top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none; opacity: 0.45;
+    }
+
+    /* ============================================================
+       SCROLL PROGRESS
+       ============================================================ */
+    #scrollProgress {
+      position: fixed; top: 0; left: 0;
+      height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      z-index: 10000;
+      transition: width 0.1s linear;
+    }
+
+    /* ============================================================
+       LOADER
+       ============================================================ */
+    #loader {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px;
+      transition: opacity 0.6s ease;
+    }
+    .loader-brand {
+      font-family: var(--font-heading);
+      font-size: 1.4rem; font-weight: 700;
+      letter-spacing: 6px; text-transform: uppercase;
+    }
+    .loader-brand span { color: var(--accent); }
+    .loader-text {
+      font-family: var(--font-mono);
+      font-size: 0.68rem; letter-spacing: 3px;
+      text-transform: uppercase; color: var(--text-secondary);
+    }
+    .loader-bar-track {
+      width: 180px; height: 2px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 1px; overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-light));
+      transition: width 0.25s ease; border-radius: 1px;
+    }
+
+    /* ============================================================
+       NAVBAR — Full width → Pill on scroll
+       ============================================================ */
+    #navbar {
+      position: fixed; top: 12px; left: 0; right: 0;
+      z-index: 1000;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .nav-inner {
+      max-width: 100%; margin: 0 auto;
+      padding: 14px 40px;
+      display: flex; justify-content: space-between; align-items: center;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #navbar.nav-scrolled .nav-inner {
+      max-width: 840px; margin: 0 auto;
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-radius: 100px; padding: 10px 28px;
+    }
+    .nav-logo {
+      font-family: var(--font-heading);
+      font-size: 0.95rem; font-weight: 700;
+      letter-spacing: 4px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text-primary);
+    }
+    .nav-badge {
+      background: var(--accent); color: #000;
+      font-size: 0.58rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 20px; letter-spacing: 1px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 32px; }
+    .nav-links a {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.85rem; font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-cta {
+      background: var(--accent) !important;
+      color: #000 !important;
+      padding: 8px 20px; border-radius: 8px; font-weight: 600 !important;
+    }
+    @media (max-width: 768px) { .nav-links { display: none; } }
+
+    /* ============================================================
+       HERO
+       ============================================================ */
+    #hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; z-index: 1;
+    }
+    .hero-bg { position: absolute; inset: 0; pointer-events: none; }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(100px); opacity: 0.11;
+    }
+    .orb-1 { width: 650px; height: 650px; background: var(--accent); top: -220px; right: -180px; }
+    .orb-2 { width: 500px; height: 500px; background: var(--accent); bottom: -200px; left: -140px; opacity: 0.07; }
+    .grid-overlay {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.013) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.013) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-content {
+      text-align: center; max-width: 900px;
+      padding: 0 32px; position: relative; z-index: 2;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 24px;
+      opacity: 0; animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: clamp(3.2rem, 9vw, 7.5rem);
+      font-weight: 700; line-height: 1.0; letter-spacing: -3px;
+      margin-bottom: 28px;
+      opacity: 0; animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .hero-title em { font-style: normal; color: var(--accent); }
+    .hero-subtitle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--text-secondary); line-height: 1.65;
+      max-width: 580px; margin: 0 auto 48px;
+      opacity: 0; animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+    .hero-buttons {
+      display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+      opacity: 0; animation: fadeUp 0.8s ease 0.8s forwards;
+    }
+    .btn-primary {
+      background: var(--accent); color: #000;
+      padding: 14px 36px; border-radius: 12px;
+      font-family: var(--font-heading); font-weight: 600; font-size: 0.92rem;
+      text-decoration: none;
+      box-shadow: 0 0 28px rgba(var(--accent-rgb), 0.28);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      box-shadow: 0 0 44px rgba(var(--accent-rgb), 0.5);
+      transform: translateY(-2px);
+    }
+    .btn-secondary {
+      background: transparent; color: var(--text-primary);
+      padding: 14px 36px; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      font-family: var(--font-heading); font-weight: 500; font-size: 0.92rem;
+      text-decoration: none; transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.38);
+      background: rgba(255,255,255,0.04);
+    }
+    .scroll-hint {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0; animation: fadeUp 0.8s ease 1.2s forwards;
+    }
+    .scroll-hint span {
+      font-family: var(--font-mono); font-size: 0.62rem;
+      letter-spacing: 3px; text-transform: uppercase; color: var(--text-tertiary);
+    }
+    .scroll-arrow {
+      width: 1px; height: 38px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse  { 0%,100% { opacity: 0.35; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.15); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ============================================================
+       SCROLL ANIMATION — Canvas sticky + frames
+       ============================================================ */
+    .scroll-animation {
+      height: 350vh; position: relative; z-index: 1;
+    }
+    .scroll-sticky {
+      position: sticky; top: 0;
+      height: 100vh; width: 100%; overflow: hidden;
+      background: #000;
+    }
+    #frameCanvas { position: absolute; top: 0; left: 0; }
+
+    /* Annotation Cards */
+    .annotation-card {
+      position: absolute; bottom: 8vh; left: 5vw; max-width: 370px;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-radius: 20px; padding: 28px;
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      pointer-events: none; z-index: 10;
+    }
+    .annotation-card.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .card-number {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--accent); letter-spacing: 2px; margin-bottom: 10px;
+    }
+    .card-title {
+      font-family: var(--font-heading); font-size: 1.18rem;
+      font-weight: 600; margin-bottom: 8px;
+    }
+    .card-desc {
+      font-size: 0.87rem; color: var(--text-secondary);
+      line-height: 1.55; margin-bottom: 16px;
+    }
+    .card-stat-number {
+      font-family: var(--font-heading); font-size: 2rem;
+      font-weight: 700; color: var(--accent);
+    }
+    .card-stat-label {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--text-secondary); letter-spacing: 2px;
+      text-transform: uppercase; display: block; margin-top: 3px;
+    }
+    @media (max-width: 768px) {
+      .annotation-card {
+        bottom: 1.5vh; left: 2vw; right: 2vw; max-width: none;
+        padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+        border-radius: 14px;
+      }
+      .card-desc, .card-stat { display: none; }
+      .card-number { margin-bottom: 0; }
+    }
+    @media (max-width: 1024px) { .scroll-animation { height: 300vh; } }
+    @media (max-width: 768px)  { .scroll-animation { height: 250vh; } }
+
+    /* ============================================================
+       SECTION SHARED
+       ============================================================ */
+    .section-container { max-width: 1100px; margin: 0 auto; padding: 120px 32px; position: relative; z-index: 1; }
+    .section-eyebrow {
+      font-family: var(--font-mono); font-size: 0.7rem;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 5vw, 3.6rem);
+      font-weight: 700; line-height: 1.08; letter-spacing: -1.5px;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 1.05rem; color: var(--text-secondary);
+      line-height: 1.65; max-width: 580px; margin-bottom: 64px;
+    }
+
+    /* ============================================================
+       SPECS
+       ============================================================ */
+    #specs { position: relative; z-index: 1; border-top: 1px solid var(--border); }
+    .specs-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 40px; padding: 100px 32px;
+      max-width: 1000px; margin: 0 auto; text-align: center;
+    }
+    .spec-number {
+      font-family: var(--font-heading); font-size: 3.5rem;
+      font-weight: 700; display: block; line-height: 1;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+    .spec-number.counting {
+      color: var(--accent);
+      text-shadow: 0 0 28px rgba(var(--accent-rgb), 0.55);
+    }
+    .spec-label {
+      font-family: var(--font-mono); font-size: 0.68rem;
+      color: var(--text-secondary); margin-top: 10px;
+      display: block; letter-spacing: 2px; text-transform: uppercase;
+    }
+    @media (max-width: 768px) {
+      .specs-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; padding: 80px 24px; }
+      .spec-number { font-size: 2.8rem; }
+    }
+
+    /* ============================================================
+       FEATURES
+       ============================================================ */
+    #features { position: relative; z-index: 1; border-top: 1px solid var(--border); }
+    .features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    }
+    .feature-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-radius: 20px; padding: 36px;
+      transition: transform 0.3s, border-color 0.3s, background 0.3s;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-accent);
+      background: rgba(201, 169, 110, 0.04);
+    }
+    .feature-icon { font-size: 1.8rem; margin-bottom: 20px; display: block; }
+    .feature-card h3 {
+      font-family: var(--font-heading); font-size: 1.08rem;
+      font-weight: 600; margin-bottom: 10px;
+    }
+    .feature-card p { font-size: 0.87rem; color: var(--text-secondary); line-height: 1.6; }
+    .feature-tag {
+      display: inline-block; margin-top: 18px;
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent); border: 1px solid rgba(var(--accent-rgb), 0.3);
+      padding: 4px 10px; border-radius: 20px;
+    }
+    @media (max-width: 1024px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px)  { .features-grid { grid-template-columns: 1fr; } }
+
+    /* ============================================================
+       CTA
+       ============================================================ */
+    #cta {
+      text-align: center; padding: 120px 32px;
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border); overflow: hidden;
+    }
+    .cta-orb {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 700px; height: 700px;
+      background: var(--accent); border-radius: 50%;
+      filter: blur(160px); opacity: 0.055; pointer-events: none;
+    }
+    #cta h2 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      font-weight: 700; line-height: 1.05; letter-spacing: -2px;
+      margin-bottom: 20px; position: relative; z-index: 1;
+    }
+    #cta p {
+      font-size: 1.05rem; color: var(--text-secondary);
+      margin-bottom: 48px; position: relative; z-index: 1;
+    }
+    .btn-large { font-size: 1.05rem; padding: 18px 52px; border-radius: 14px; }
+
+    /* ============================================================
+       TESTIMONIALS — Drag scroll
+       ============================================================ */
+    #testimonials {
+      position: relative; z-index: 1;
+      border-top: 1px solid var(--border); padding: 80px 0;
+    }
+    .testimonials-header { padding: 0 32px 48px; max-width: 1100px; margin: 0 auto; }
+    .testimonials-track {
+      display: flex; gap: 20px;
+      overflow-x: auto; scroll-snap-type: x mandatory;
+      padding: 0 32px 32px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; cursor: grab;
+    }
+    .testimonials-track:active  { cursor: grabbing; }
+    .testimonials-track::-webkit-scrollbar { display: none; }
+    .testimonial-card {
+      min-width: 340px; scroll-snap-align: start;
+      background: var(--glass-bg); border: 1px solid var(--border);
+      backdrop-filter: blur(20px); border-radius: 20px; padding: 32px;
+      flex-shrink: 0; transition: border-color 0.3s;
+    }
+    .testimonial-card:hover { border-color: var(--border-accent); }
+    .t-rating { font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); letter-spacing: 2px; margin-bottom: 16px; }
+    .t-text   { font-size: 0.97rem; line-height: 1.65; margin-bottom: 24px; }
+    .t-text em { color: var(--accent); font-style: normal; }
+    .t-name   { font-family: var(--font-heading); font-weight: 600; font-size: 0.88rem; }
+    .t-role   { font-family: var(--font-mono); font-size: 0.67rem; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; display: block; margin-top: 4px; }
+
+    /* ============================================================
+       FOOTER
+       ============================================================ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 60px 32px 40px; text-align: center;
+      position: relative; z-index: 1;
+    }
+    .footer-brand {
+      font-family: var(--font-heading);
+      font-size: 1rem; font-weight: 700;
+      letter-spacing: 5px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .footer-brand span { color: var(--accent); }
+    .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+    .footer-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.84rem; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--text-primary); }
+    .footer-copy { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-tertiary); letter-spacing: 1px; }
+
+    /* ============================================================
+       MOBILE FIRST — breakpoint 768px
+       ============================================================ */
+    @media (max-width: 768px) {
+
+      /* Nav */
+      .nav-inner { padding: 10px 20px; }
+      .nav-logo  { font-size: 0.78rem; letter-spacing: 2px; }
+
+      /* Hero */
+      #hero { min-height: 100svh; align-items: flex-end; padding-bottom: 80px; }
+      .hero-content { padding: 0 20px; text-align: left; }
+      .hero-eyebrow { margin-bottom: 16px; }
+      .hero-title {
+        font-size: clamp(2.6rem, 12vw, 4rem);
+        letter-spacing: -1.5px; line-height: 1.02;
+      }
+      .hero-subtitle { font-size: 0.95rem; margin-bottom: 32px; text-align: left; }
+      .hero-buttons {
+        flex-direction: column; gap: 10px; align-items: stretch;
+      }
+      .btn-primary, .btn-secondary {
+        padding: 14px 24px; text-align: center; width: 100%;
+      }
+      .scroll-hint { bottom: 24px; }
+      .orb-1 { width: 300px; height: 300px; top: -80px; right: -80px; }
+      .orb-2 { width: 250px; height: 250px; bottom: -80px; left: -80px; }
+
+      /* Section containers */
+      .section-container { padding: 64px 20px; }
+      .section-title { letter-spacing: -0.5px; }
+      .section-subtitle { font-size: 0.95rem; margin-bottom: 40px; }
+
+      /* Specs */
+      .specs-grid { padding: 64px 20px; gap: 24px; }
+      .spec-number { font-size: 2.6rem; }
+      .spec-label  { font-size: 0.62rem; }
+
+      /* Features */
+      .feature-card { padding: 24px; }
+
+      /* CTA */
+      #cta { padding: 80px 20px; }
+      #cta h2 { letter-spacing: -1px; }
+      #cta p  { font-size: 0.95rem; margin-bottom: 32px; }
+      .btn-large { padding: 16px 36px; font-size: 1rem; width: 100%; }
+
+      /* Testimonials */
+      #testimonials { padding: 60px 0; }
+      .testimonials-header { padding: 0 20px 32px; }
+      .testimonials-track  { padding: 0 20px 24px; gap: 14px; }
+      .testimonial-card    { min-width: 80vw; padding: 24px 20px; }
+
+      /* Footer */
+      footer { padding: 48px 20px 32px; }
+      .footer-brand { font-size: 0.85rem; letter-spacing: 3px; }
+      .footer-links { flex-wrap: wrap; gap: 14px; }
+    }
+
+    /* Très petits écrans (≤ 390px) */
+    @media (max-width: 390px) {
+      .hero-title { font-size: 2.4rem; }
+      .testimonial-card { min-width: 88vw; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Starfield -->
+<canvas id="starscape"></canvas>
+
+<!-- Scroll progress bar -->
+<div id="scrollProgress"></div>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-brand">ARTISAN <span>MALGACHE</span></div>
+  <p class="loader-text">Chargement</p>
+  <div class="loader-bar-track">
+    <div class="loader-bar-fill" id="loaderBar"></div>
+  </div>
+</div>
+
+<!-- Navbar -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      ARTISAN MALGACHE
+      <span class="nav-badge">60 ANS</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features">Collection</a>
+      <a href="#specs">Matériaux</a>
+      <a href="#testimonials">Avis</a>
+      <a href="#cta" class="nav-cta">Découvrir</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Collection — 60 ans d'artisanat</p>
+    <h1 class="hero-title">Conçu pour<br><em>l'essentiel.</em></h1>
+    <p class="hero-subtitle">
+      Une mule en cuir de zébu malgache. Chaque surpiqûre est une déclaration.
+      Six décennies de savoir-faire dans chaque pas.
+    </p>
+    <div class="hero-buttons">
+      <a href="#cta" class="btn-primary">Découvrir la collection</a>
+      <a href="#features" class="btn-secondary">En savoir plus</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scrollez pour explorer</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SCROLL ANIMATION — Canvas + Annotation Cards
+     Pour activer les vraies frames :
+       1. Mettez vos frames dans ./frames/frame_0001.jpg … frame_XXXX.jpg
+       2. Cherchez "DEMO_MODE" dans le JS et passez-le à false
+       3. Mettez à jour frameCount avec le bon nombre de frames
+     ═══════════════════════════════════════════ -->
+<section class="scroll-animation">
+  <div class="scroll-sticky">
+    <canvas id="frameCanvas"></canvas>
+
+    <!-- Card 01 — Cuir -->
+    <div class="annotation-card" data-show="0.05" data-hide="0.27">
+      <div class="card-number">01 — CUIR</div>
+      <h3 class="card-title">Cuir de Zébu Authentique</h3>
+      <p class="card-desc">Issu des élevages malgaches, le cuir de zébu est réputé mondialement pour sa robustesse naturelle et sa souplesse incomparable.</p>
+      <div class="card-stat">
+        <span class="card-stat-number">100%</span>
+        <span class="card-stat-label">Origine Madagascar</span>
+      </div>
+    </div>
+
+    <!-- Card 02 — Grip -->
+    <div class="annotation-card" data-show="0.30" data-hide="0.51">
+      <div class="card-number">02 — GRIP</div>
+      <h3 class="card-title">Antidérapant Naturel</h3>
+      <p class="card-desc">Semelle extérieure plate à micro-texture. Votre boisson peut rester tranquille — votre pied, lui, ne bougera pas.</p>
+      <div class="card-stat">
+        <span class="card-stat-number">0.80</span>
+        <span class="card-stat-label">Coefficient de Friction</span>
+      </div>
+    </div>
+
+    <!-- Card 03 — Fit -->
+    <div class="annotation-card" data-show="0.54" data-hide="0.74">
+      <div class="card-number">03 — FIT</div>
+      <h3 class="card-title">Ajustement Précis</h3>
+      <p class="card-desc">Bride à boucle métallique pour un maintien personnalisé. Large bride en cuir noir sur le cou-de-pied pour une tenue parfaite.</p>
+      <div class="card-stat">
+        <span class="card-stat-number">±0mm</span>
+        <span class="card-stat-label">Tolérance au Glissement</span>
+      </div>
+    </div>
+
+    <!-- Card 04 — Héritage -->
+    <div class="annotation-card" data-show="0.77" data-hide="0.97">
+      <div class="card-number">04 — HÉRITAGE</div>
+      <h3 class="card-title">60 Ans de Savoir-Faire</h3>
+      <p class="card-desc">Surpiqûres apparentes, empiècement contrasté cognac — chaque détail célèbre six décennies de maîtrise artisanale malgache.</p>
+      <div class="card-stat">
+        <span class="card-stat-number">1964</span>
+        <span class="card-stat-label">Année de Fondation</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     SPECS — Count-up
+     ═══════════════════════════════════════════ -->
+<section id="specs">
+  <div class="specs-grid">
+    <div class="spec-item" data-target="60"  data-suffix=" ANS">
+      <span class="spec-number">0</span>
+      <span class="spec-label">D'Artisanat Malgache</span>
+    </div>
+    <div class="spec-item" data-target="0.8" data-suffix="">
+      <span class="spec-number">0</span>
+      <span class="spec-label">Friction Antidérapante</span>
+    </div>
+    <div class="spec-item" data-target="100" data-suffix="%">
+      <span class="spec-number">0</span>
+      <span class="spec-label">Cuir Naturel Zébu</span>
+    </div>
+    <div class="spec-item" data-target="0"   data-suffix=" W">
+      <span class="spec-number">0</span>
+      <span class="spec-label">Consommation Électrique</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FEATURES
+     ═══════════════════════════════════════════ -->
+<section id="features">
+  <div class="section-container">
+    <p class="section-eyebrow">Ce qui la rend unique</p>
+    <h2 class="section-title">Ingénierie du confort.<br>Précision du détail.</h2>
+    <p class="section-subtitle">Six fonctionnalités clés qui font de cette mule bien plus qu'une chaussure.</p>
+
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <span class="feature-icon">🐂</span>
+        <h3>Cuir de Zébu</h3>
+        <p>Cuir malgache authentique — robustesse naturelle supérieure, souplesse incomparable. La matière la plus noble de l'île rouge.</p>
+        <span class="feature-tag">100% Malgache</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">⚙️</span>
+        <h3>Boucle Métallique</h3>
+        <p>Système d'ajustement par bride à boucle argentée. Précision chirurgicale. Confort personnalisé en 3 secondes — votre podologue est jaloux.</p>
+        <span class="feature-tag">Ajustement Précis</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">🧬</span>
+        <h3>Semelle Anatomique</h3>
+        <p>Semelle intérieure sombre à profil ergonomique. Votre pied a travaillé assez dur toute la journée — laissez la chaussure s'en occuper.</p>
+        <span class="feature-tag">Confort Total</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">🎨</span>
+        <h3>Design Contrasté</h3>
+        <p>Empiècement cognac sur fond noir. Surpiqûres apparentes qui soulignent chaque contour. L'artisanat visible comme forme d'art.</p>
+        <span class="feature-tag">Fait à la Main</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">🛡️</span>
+        <h3>Semelle Antidérapante</h3>
+        <p>Micro-texture plate garantissant une adhérence optimale sur toute surface. Coefficient de friction 0.80 — la gravité est enfin de votre côté.</p>
+        <span class="feature-tag">Friction 0.80</span>
+      </div>
+
+      <div class="feature-card">
+        <span class="feature-icon">✨</span>
+        <h3>Collection 60 Ans</h3>
+        <p>Logo "60" gravé sur la semelle intérieure. Chaque paire est un hommage à six décennies de cordonnerie d'exception à Madagascar.</p>
+        <span class="feature-tag">Édition Anniversaire</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CTA
+     ═══════════════════════════════════════════ -->
+<section id="cta">
+  <div class="cta-orb"></div>
+  <h2>Portez<br><em style="color:var(--accent)">l'histoire.</em></h2>
+  <p>Disponible en édition limitée. Chaque paire est numérotée et signée à la main.</p>
+  <a href="#" class="btn-primary btn-large">Voir la Collection</a>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     TESTIMONIALS — Drag horizontal
+     ═══════════════════════════════════════════ -->
+<section id="testimonials">
+  <div class="testimonials-header">
+    <p class="section-eyebrow">Ils l'ont adopté</p>
+    <h2 class="section-title">Le monde entier<br>porte cette mule.</h2>
+  </div>
+  <div class="testimonials-track" id="testimonialsTrack">
+
+    <div class="testimonial-card">
+      <p class="t-rating">[ 5/5 ] ★★★★★</p>
+      <p class="t-text">"La meilleure mule que j'ai portée. Le cuir de zébu est d'une souplesse <em>incomparable</em>. Je ne pars plus en déplacement sans."</p>
+      <span class="t-name">Miora R.</span>
+      <span class="t-role">Directrice Mode, Antananarivo</span>
+    </div>
+
+    <div class="testimonial-card">
+      <p class="t-rating">[ 5/5 ] ★★★★★</p>
+      <p class="t-text">"La boucle métallique est un génie pur. Serrage parfait en 3 secondes. Mon podologue est en <em>chômage technique</em> depuis que je porte ces mules."</p>
+      <span class="t-name">Jean-Luc P.</span>
+      <span class="t-role">Marcheur Passionné, Paris</span>
+    </div>
+
+    <div class="testimonial-card">
+      <p class="t-rating">[ 4.5/5 ] ★★★★½</p>
+      <p class="t-text">"Le design contrasté cognac/noir est d'une <em>élégance absolue</em>. Six décennies de savoir-faire dans chaque couture. Magistral."</p>
+      <span class="t-name">Sophie M.</span>
+      <span class="t-role">Blogueuse Luxe & Lifestyle</span>
+    </div>
+
+    <div class="testimonial-card">
+      <p class="t-rating">[ 5/5 ] ★★★★★</p>
+      <p class="t-text">"Je suis allé à une soirée avec. J'ai obtenu… <em>l'attention générale</em>. La semelle antidérapante a tenu malgré les conditions."</p>
+      <span class="t-name">Andry T.</span>
+      <span class="t-role">Minimaliste Assumé</span>
+    </div>
+
+    <div class="testimonial-card">
+      <p class="t-rating">[ 5/5 ] ★★★★★</p>
+      <p class="t-text">"Mon parquet n'a jamais été aussi bien protégé depuis que j'ai arrêté de faire confiance à la gravité. Ces mules sont une <em>révolution</em>."</p>
+      <span class="t-name">Priya K.</span>
+      <span class="t-role">Adepte du Parquet</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════ -->
+<footer>
+  <div class="footer-brand">ARTISAN <span>MALGACHE</span></div>
+  <div class="footer-links">
+    <a href="#">Collection</a>
+    <a href="#">À propos</a>
+    <a href="#">Confidentialité</a>
+    <a href="#">Contact</a>
+  </div>
+  <p class="footer-copy">© 2026 ARTISAN MALGACHE — Collection 60 Ans. Tous droits réservés.</p>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+'use strict';
+
+/* ─────────────────────────────────────────
+   1. STARFIELD
+   ───────────────────────────────────────── */
+(function () {
+  const canvas = document.getElementById('starscape');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = window.innerWidth  * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width  = window.innerWidth  + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const stars = Array.from({ length: 200 }, () => ({
+    x:            Math.random() * window.innerWidth  * (window.devicePixelRatio || 1),
+    y:            Math.random() * window.innerHeight * (window.devicePixelRatio || 1),
+    radius:       Math.random() * 1.2 + 0.3,
+    baseOpacity:  Math.random() * 0.6 + 0.15,
+    driftX:       (Math.random() - 0.5) * 0.035,
+    driftY:       (Math.random() - 0.5) * 0.018,
+    twinkleSpeed: Math.random() * 0.0014 + 0.0004,
+    twinklePhase: Math.random() * Math.PI * 2,
+  }));
+
+  (function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const now = Date.now();
+    stars.forEach(s => {
+      s.x += s.driftX; s.y += s.driftY;
+      if (s.x < 0) s.x = canvas.width;
+      if (s.x > canvas.width)  s.x = 0;
+      if (s.y < 0) s.y = canvas.height;
+      if (s.y > canvas.height) s.y = 0;
+      const twinkle = Math.sin(now * s.twinkleSpeed + s.twinklePhase);
+      const opacity = Math.max(0, s.baseOpacity + twinkle * 0.22);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${opacity})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  })();
+})();
+
+/* ─────────────────────────────────────────
+   2. SCROLL PROGRESS BAR
+   ───────────────────────────────────────── */
+(function () {
+  const bar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    bar.style.width = pct + '%';
+  }, { passive: true });
+})();
+
+/* ─────────────────────────────────────────
+   3. NAVBAR — full-width → pill
+   ───────────────────────────────────────── */
+(function () {
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('nav-scrolled', window.scrollY > 80);
+  }, { passive: true });
+})();
+
+/* ─────────────────────────────────────────
+   4. LOADER + SCROLL ANIMATION INIT
+   ─────────────────────────────────────────
+   DEMO_MODE = true  → animation CSS générative (pas de frames)
+   DEMO_MODE = false → charge les vraies frames depuis ./frames/frame_XXXX.jpg
+
+   Pour passer aux vraies frames :
+     1. Exporter la vidéo avec FFmpeg :
+        ffmpeg -i video.mp4 -vf "fps=24,scale=1920:-2" -q:v 2 frames/frame_%04d.jpg
+     2. Mettre DEMO_MODE = false et frameCount = nombre réel de frames
+   ───────────────────────────────────────── */
+(function () {
+  const DEMO_MODE  = false;    // frames réelles activées
+  const frameCount = 122;      // nombre exact de frames extraites
+
+  const loader = document.getElementById('loader');
+  const bar    = document.getElementById('loaderBar');
+
+  if (DEMO_MODE) {
+    // Simule le chargement
+    let p = 0;
+    const iv = setInterval(() => {
+      p += Math.random() * 14 + 3;
+      if (p >= 100) { p = 100; clearInterval(iv); }
+      bar.style.width = p + '%';
+      if (p >= 100) setTimeout(onReady, 350);
+    }, 70);
+  } else {
+    // Charge les vraies frames
+    const frames = [];
+    let loaded = 0;
+    for (let i = 1; i <= frameCount; i++) {
+      const img = new Image();
+      img.src = `frames/frame_${String(i).padStart(4, '0')}.jpg`;
+      img.onload = () => {
+        loaded++;
+        bar.style.width = (loaded / frameCount * 100) + '%';
+        if (loaded === frameCount) setTimeout(onReady, 300);
+      };
+      img.onerror = () => { loaded++; if (loaded === frameCount) setTimeout(onReady, 300); };
+      frames.push(img);
+    }
+    window._frames = frames; // expose pour le scroll handler
+  }
+
+  function onReady() {
+    loader.style.opacity = '0';
+    setTimeout(() => { loader.style.display = 'none'; }, 600);
+    initScrollAnimation(DEMO_MODE ? null : window._frames, frameCount);
+  }
+})();
+
+/* ─────────────────────────────────────────
+   5. SCROLL ANIMATION — Canvas + Annotation Cards
+   ───────────────────────────────────────── */
+function initScrollAnimation(frames, frameCount) {
+  const canvas  = document.getElementById('frameCanvas');
+  const ctx     = canvas.getContext('2d');
+  const section = document.querySelector('.scroll-animation');
+
+  /* --- État partagé — déclaré ICI pour éviter le TDZ dans resizeCanvas --- */
+  let lastProg = 0, ticking = false;
+
+  /* --- Canvas sizing (Retina) --- */
+  function resizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = window.innerWidth  * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width  = window.innerWidth  + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+  }
+  resizeCanvas();
+  window.addEventListener('resize', () => { resizeCanvas(); onScroll(); });
+
+  /* --- Draw real frame — contain-fit avec taille max pour éviter la pixelisation --- */
+  function drawFrame(idx) {
+    if (!frames || !frames[idx]) return;
+    const img = frames[idx];
+    if (!img.naturalWidth) return;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const isMobile = window.innerWidth <= 768;
+
+    // On affiche l'image en "contain" dans une boîte de taille contrainte.
+    // Ça évite l'agrandissement excessif qui révèle les pixels.
+    const boxW = w  * (isMobile ? 0.92 : 0.68); // 68% largeur desktop, 92% mobile
+    const boxH = h  * (isMobile ? 0.62 : 0.72); // 72% hauteur desktop, 62% mobile
+
+    const scale = Math.min(boxW / img.naturalWidth, boxH / img.naturalHeight);
+    const dw = img.naturalWidth  * scale;
+    const dh = img.naturalHeight * scale;
+    const dx = (w - dw) / 2;
+    const dy = (h - dh) / 2;
+
+    ctx.drawImage(img, dx, dy, dw, dh);
+  }
+
+  /* --- Demo render (generative — no frames needed) --- */
+  function drawDemo(progress) {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2;
+
+    // Warm glow pulsing with scroll progress
+    const r = Math.min(w, h) * (0.20 + progress * 0.06);
+
+    // White product zone (simulates a product on white background)
+    const g1 = ctx.createRadialGradient(cx, cy + h * 0.04, 0, cx, cy, r * 1.5);
+    g1.addColorStop(0,   `rgba(255,255,255,${0.92 - progress * 0.35})`);
+    g1.addColorStop(0.55,`rgba(255,255,255,${0.35 - progress * 0.1})`);
+    g1.addColorStop(1,   'rgba(255,255,255,0)');
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + h * 0.04, r * 1.15, r * 0.52, 0, 0, Math.PI * 2);
+    ctx.fillStyle = g1;
+    ctx.fill();
+
+    // Accent halo (cognac glow, intensifies with scroll)
+    const g2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 2.2);
+    g2.addColorStop(0,   `rgba(201,169,110,${0.08 + progress * 0.18})`);
+    g2.addColorStop(0.6, `rgba(201,169,110,${0.03 + progress * 0.06})`);
+    g2.addColorStop(1,   'rgba(201,169,110,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = g2;
+    ctx.fill();
+
+    // Placeholder label
+    const dpr = window.devicePixelRatio || 1;
+    ctx.save();
+    ctx.font = `${Math.round(11 * dpr)}px 'JetBrains Mono', monospace`;
+    ctx.fillStyle = `rgba(255,255,255,${0.12 + progress * 0.08})`;
+    ctx.textAlign = 'center';
+    ctx.fillText('[ Déposez les frames dans ./frames/ pour activer la vidéo ]', cx, cy + r * 0.95);
+    ctx.restore();
+  }
+
+  /* --- Annotation cards + snap-stop --- */
+  const cards     = document.querySelectorAll('.annotation-card');
+  const HOLD_MS   = 560;
+  let isSnapping  = false;
+
+  const zones = Array.from(cards).map(c => ({
+    show: parseFloat(c.dataset.show),
+    hide: parseFloat(c.dataset.hide),
+    snapped: false,
+  }));
+
+  function updateCards(progress) {
+    cards.forEach((card, i) => {
+      const z       = zones[i];
+      const visible = progress >= z.show && progress <= z.hide;
+      card.classList.toggle('visible', visible);
+
+      if (visible && !z.snapped && !isSnapping) {
+        z.snapped  = true;
+        isSnapping = true;
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+          document.body.style.overflow = '';
+          isSnapping = false;
+        }, HOLD_MS);
+      }
+      if (!visible) z.snapped = false;
+    });
+  }
+
+  /* --- Render --- */
+  function render(progress) {
+    if (frames && frames.length) {
+      drawFrame(Math.min(frameCount - 1, Math.floor(progress * frameCount)));
+    } else {
+      drawDemo(progress);
+    }
+    updateCards(progress);
+  }
+
+  /* --- Scroll handler — utilise offsetTop/scrollY (plus fiable que getBCR) --- */
+  function onScroll() {
+    const sectionTop = section.offsetTop;
+    const scrollableH = section.offsetHeight - window.innerHeight;
+    if (scrollableH <= 0) return;
+    const progress = Math.min(1, Math.max(0, (window.scrollY - sectionTop) / scrollableH));
+    lastProg = progress;
+    render(progress);
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Appel initial + recalcul au resize
+  onScroll();
+}
+
+/* ─────────────────────────────────────────
+   6. SPECS — Count-up
+   ───────────────────────────────────────── */
+(function () {
+  function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+
+  function countUp(el, target, suffix, dur) {
+    const t0 = performance.now();
+    el.classList.add('counting');
+    (function tick(now) {
+      const progress = Math.min((now - t0) / dur, 1);
+      const val      = easeOutExpo(progress) * target;
+      el.textContent = (target % 1 === 0 ? Math.floor(val) : val.toFixed(1)) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+      else { el.textContent = target + suffix; el.classList.remove('counting'); }
+    })(t0);
+  }
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.querySelectorAll('.spec-item').forEach((item, i) => {
+        setTimeout(() => {
+          countUp(
+            item.querySelector('.spec-number'),
+            parseFloat(item.dataset.target),
+            item.dataset.suffix || '',
+            2000
+          );
+        }, i * 220);
+      });
+      obs.unobserve(entry.target);
+    });
+  }, { threshold: 0.3 });
+
+  const el = document.getElementById('specs');
+  if (el) obs.observe(el);
+})();
+
+/* ─────────────────────────────────────────
+   7. TESTIMONIALS — Drag to scroll
+   ───────────────────────────────────────── */
+(function () {
+  const track = document.getElementById('testimonialsTrack');
+  if (!track) return;
+  let isDown = false, startX, scrollLeft;
+  track.addEventListener('mousedown', e => { isDown = true; startX = e.pageX - track.offsetLeft; scrollLeft = track.scrollLeft; });
+  track.addEventListener('mouseleave', () => isDown = false);
+  track.addEventListener('mouseup',    () => isDown = false);
+  track.addEventListener('mousemove',  e => {
+    if (!isDown) return;
+    e.preventDefault();
+    track.scrollLeft = scrollLeft - (e.pageX - track.offsetLeft - startX);
+  });
+})();
+</script>
+
+</body>
+</html>

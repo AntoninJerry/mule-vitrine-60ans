@@ -1,0 +1,10 @@
+# Vidéos source (trop lourdes pour le repo)
+*.mp4
+*.mov
+*.webm
+*.MOV
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
